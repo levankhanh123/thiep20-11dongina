@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Thiệp 20/11 đơn giản</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-main: #140b30;
+      --accent-1: #ffb347;
+      --accent-2: #ff6f91;
+      --accent-3: #ffc76b;
+      --accent-soft: #ffe6d4;
+      --text-main: #fdfbff;
+      --radius-big: 28px;
+      --transition-fast: 220ms ease;
+      --transition-normal: 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #f8d8ff 0, #1a0f3a 45%, #060312 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* KHUNG CHÍNH -------------------------------------------------------- */
+    .app-shell {
+      position: relative;
+      width: min(1120px, 100vw - 32px);
+      height: min(640px, 100vh - 32px);
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 248, 233, 0.35), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(210, 215, 255, 0.35), transparent 50%),
+        linear-gradient(145deg, rgba(18, 8, 45, 0.96), rgba(9, 4, 26, 0.97));
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(255, 255, 255, 0.16);
+      padding: 18px 20px 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* THANH TRÊN --------------------------------------------------------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--accent-soft);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .traffic-lights {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .traffic-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #fff 0, #ffcfba 50%, #ff9a76 100%);
+      box-shadow: 0 0 10px rgba(255, 178, 122, 0.8);
+      opacity: 0.95;
+    }
+
+    /* NỀN HIỆU ỨNG ------------------------------------------------------- */
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .glow-orb {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      filter: blur(36px);
+      opacity: 0.6;
+      mix-blend-mode: screen;
+      animation: floatOrb 22s linear infinite alternate;
+    }
+
+    .glow-orb.orb-1 {
+      background: radial-gradient(circle, #ffd79b 0, transparent 60%);
+      top: -80px;
+      left: -40px;
+    }
+
+    .glow-orb.orb-2 {
+      background: radial-gradient(circle, #c2a8ff 0, transparent 65%);
+      bottom: -120px;
+      right: -40px;
+      animation-delay: 4s;
+    }
+
+    .glow-orb.orb-3 {
+      background: radial-gradient(circle, #ff9ac0 0, transparent 70%);
+      top: 40%;
+      right: 35%;
+      animation-delay: 8s;
+    }
+
+    @keyframes floatOrb {
+      from {
+        transform: translate3d(-12px, 8px, 0) scale(1);
+      }
+      to {
+        transform: translate3d(12px, -8px, 0) scale(1.04);
+      }
+    }
+
+    .particle-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #fff 0, #ffe2bc 50%, rgba(255, 255, 255, 0) 70%);
+      opacity: 0;
+      animation: floatParticle 16s linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% {
+        transform: translate3d(var(--x-start), 110%, 0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.9;
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translate3d(var(--x-end), -20%, 0);
+        opacity: 0;
+      }
+    }
+
+    /* KHU VỰC SLIDE ------------------------------------------------------ */
+    .stage {
+      position: relative;
+      flex: 1;
+      border-radius: var(--radius-big);
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.18), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(132, 194, 255, 0.2), transparent 60%),
+        linear-gradient(135deg, rgba(18, 8, 45, 0.98), rgba(24, 10, 48, 0.98));
+      overflow: hidden;
+      padding: 40px;
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 0px;
+      display: flex;
+      gap: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(40px) scale(0.98);
+      transition:
+        opacity var(--transition-normal),
+        transform var(--transition-normal),
+        filter var(--transition-normal);
+      filter: blur(8px);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+      filter: blur(0);
+    }
+
+    .slide--center {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      padding: 0 26px;
+    }
+
+    /* INTRO NEW -------------------------------------------------------------- */
+
+    .intro-hero {
+      max-width: 520px;
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .intro-title {
+      font-size: clamp(26px, 5vw, 34px);
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .intro-title span {
+      background: linear-gradient(120deg, #ffe0b8, #ff9ac0, #ffe192);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 18px rgba(255, 193, 150, 0.75);
+    }
+
+    .intro-sub {
+      font-size: clamp(13px, 2.6vw, 15px);
+      line-height: 1.65;
+      color: #f7eaff;
+      max-width: 460px;
+      margin: 0 auto;
+      opacity: 0.92;
+      font-weight: 400;
+    }
+
+    @media (max-width: 480px) {
+      .intro-title {
+        font-size: 24px;
+      }
+      .intro-sub {
+        font-size: 13px;
+      }
+    }
+
+    .intro-symbols {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.32;
+      filter: blur(0.4px);
+    }
+
+    .intro-symbols::before,
+    .intro-symbols::after {
+      position: absolute;
+      font-family: "Segoe UI", system-ui;
+      font-weight: 600;
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.06);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    .intro-symbols::before {
+      top: 10%;
+      left: 5%;
+    }
+
+    .intro-symbols::after {
+      bottom: 12%;
+      right: 8%;
+    }
+
+    /* LÁ THƯ GIỮ NGUYÊN -------------------------------------------- */
+
+        .letter-layout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    }
+
+    .slide__right {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+    }
+
+        .letter-paper {
+    position: relative;
+    width: min(480px, 92%);
+    border-radius: 26px;
+    padding: 26px;
+    background: linear-gradient(145deg, #fff7ec, #ffe7d2);
+    color: #5b3b2c;
+    box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.7);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-size: 16px;
+    line-height: 1.6;
+    }
+
+
+    .letter-paper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.2) 0,
+        rgba(255, 255, 255, 0.2) 1px,
+        transparent 1px,
+        transparent 26px
+      );
+      background-size: 100% 27px;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+        .letter-inner { 
+        position: relative; 
+        z-index: 1;   /* 👈 thêm dòng này để chữ cách đều 2 bên */
+    }
+      .letter-text {
+      max-height: 480px;           /* rộng hơn chút để nhìn đẹp */
+      overflow-y: auto;
+      white-space: pre-wrap;
+      text-align: justify;
+      /* ẨN THANH CUỘN */
+      scrollbar-width: none;       /* Firefox */
+    }
+    .letter-text::-webkit-scrollbar {
+      display: none;               /* Chrome + Safari + Mobile */
+    }
+
+
+
+    /* FOOTER GIỮ NGUYÊN ------------------------------------------- */
+
+    .bottombar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #fbe9ff;
+      z-index: 1;
+    }
+
+    .spacer { flex: 1; }
+
+    .btn {
+      border: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        filter var(--transition-fast),
+        background var(--transition-fast),
+        color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(115deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      color: #3b2148;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding-inline: 16px;
+    }
+
+  </style>
+</head>
+
+<body>
+  <audio id="bgMusic" src="Gieo_man_xanh.mp3" preload="auto" loop></audio>
+
+  <div class="app-shell">
+    <div class="ambient-layer">
+      <div class="glow-orb orb-1"></div>
+      <div class="glow-orb orb-2"></div>
+      <div class="glow-orb orb-3"></div>
+      <div class="particle-layer" id="particleLayer"></div>
+    </div>
+
+    <header class="topbar">
+      <div class="top-left">
+        <div class="traffic-lights">
+          <span class="traffic-dot"></span>
+        </div>
+      </div>
+      <span></span>
+    </header>
+
+    <main class="stage">
+
+      <!-- SLIDE 1: INTRO (ĐÃ CHỈNH) -->
+      <section class="slide slide--center active" data-slide="0">
+        <div class="intro-symbols"></div>
+
+        <div class="intro-hero">
+          <h1 class="intro-title">
+            <span>Chúc mừng Ngày Nhà giáo Việt Nam 20/11</span>
+          </h1>
+
+          <p class="intro-sub">
+            Xin gửi lời tri ân chân thành đến Quý Thầy Cô những người đã tận tâm
+            gieo tri thức và thắp sáng hành trình trưởng thành cho bao thế hệ học trò.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 -->
+      <section class="slide" data-slide="1">
+        <div class="letter-layout">
+          <div class="slide__right">
+            <article class="letter-paper">
+              <div class="letter-inner">
+                <div class="letter-text" data-letter="0"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3 -->
+      <section class="slide" data-slide="2">
+        <div class="letter-layout">
+          <div class="slide__right">
+            <article class="letter-paper">
+              <div class="letter-inner">
+                <div class="letter-text" data-letter="1"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4 -->
+      <section class="slide" data-slide="3">
+        <div class="letter-layout">
+          <div class="slide__right">
+            <article class="letter-paper">
+              <div class="letter-inner">
+                <div class="letter-text" data-letter="2"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bottombar">
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" id="prevSlideBtn">◄ Trước</button>
+      <button class="btn btn-primary" id="nextSlideBtn">Tiếp ►</button>
+    </footer>
+  </div>
+
+<script>
+    // Tạo hiệu ứng hạt
+    const particleLayer = document.getElementById("particleLayer");
+    (function createParticles() {
+      const COUNT = 28;
+      for (let i = 0; i < COUNT; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const startX = Math.random() * 120 - 10;
+        const endX = startX + (Math.random() * 22 - 11);
+        p.style.setProperty("--x-start", startX + "vw");
+        p.style.setProperty("--x-end", endX + "vw");
+        p.style.left = startX + "vw";
+        p.style.animationDelay = Math.random() * 16 + "s";
+        p.style.animationDuration = 16 + Math.random() * 10 + "s";
+        particleLayer.appendChild(p);
+      }
+    })();
+
+    // Điều hướng slide
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const nextSlideBtn = document.getElementById("nextSlideBtn");
+    const prevSlideBtn = document.getElementById("prevSlideBtn");
+
+    let currentSlideIndex = 0;
+
+    function setActiveSlide(targetIndex) {
+      if (targetIndex < 0 || targetIndex >= slides.length) return;
+      if (targetIndex === currentSlideIndex) return;
+
+      slides[currentSlideIndex].classList.remove("active");
+      slides[targetIndex].classList.add("active");
+      currentSlideIndex = targetIndex;
+
+      // nếu là slide thư thì chạy typing
+      if (currentSlideIndex >= 1) {
+        startTyping(currentSlideIndex - 1);
+      }
+    }
+
+    function nextSlide() {
+      const nextIndex = Math.min(slides.length - 1, currentSlideIndex + 1);
+      setActiveSlide(nextIndex);
+    }
+
+    function prevSlide() {
+      const prevIndex = Math.max(0, currentSlideIndex - 1);
+      setActiveSlide(prevIndex);
+    }
+
+    nextSlideBtn.addEventListener("click", nextSlide);
+    prevSlideBtn.addEventListener("click", prevSlide);
+
+    // Nội dung 3 lá thư (đều gửi Thầy Hiệu trưởng)
+    const letterTexts = [
+`Kính gửi Thầy Hiệu trưởng,
+Nhân ngày 20/11, em xin được gửi đến Thầy lời tri ân sâu sắc nhất.
+Cảm ơn Thầy vì đã luôn dẫn dắt nhà trường bằng tầm nhìn, sự bản lĩnh và trái tim của một người lãnh đạo đầy tâm huyết.
+Những định hướng, quyết sách của Thầy đã giúp tập thể giáo viên chúng em vững vàng hơn trên hành trình giáo dục, đồng thời tạo nên một môi trường học tập nhân văn, kỷ cương và đầy cảm hứng.
+Kính chúc Thầy thật nhiều sức khỏe, bình an và luôn giữ vững nhiệt huyết dành cho sự nghiệp trồng người cao quý.`,
+
+`Thưa Thầy,
+Là những người đồng nghiệp cùng đồng hành trong môi trường sư phạm này, chúng em luôn trân trọng sự tận tụy và tinh thần trách nhiệm của Thầy.
+Trong từng buổi họp, từng hoạt động, từng chặng đường của nhà trường, chúng em luôn cảm nhận được sự nỗ lực thầm lặng của Thầy để mang lại những điều tốt đẹp nhất cho giáo viên và học sinh.
+Cảm ơn Thầy vì đã luôn lắng nghe, thấu hiểu và hỗ trợ chúng em trong công việc.
+Chúc Thầy luôn mạnh khỏe, nhiều niềm vui và tràn đầy năng lượng tích cực trong mỗi ngày đến trường.`,
+
+`Thầy kính mến,
+Ngày 20/11 là dịp để chúng em nhìn lại hành trình đã qua và thêm phần biết ơn Thầy – người đã truyền cho chúng em động lực để tiếp tục gắn bó với nghề giáo.
+Dù công việc quản lý đầy áp lực, Thầy vẫn luôn giữ nụ cười hiền hòa, thái độ điềm tĩnh và tinh thần trách nhiệm không ngừng nghỉ.
+Chúng em thật sự tự hào khi được làm việc dưới sự dẫn dắt của Thầy.
+Kính chúc Thầy mãi giữ vững tâm huyết, sức khỏe và niềm vui để tiếp tục đưa ngôi trường của chúng ta ngày càng phát triển.`
+]
+
+    const typedFlags = [false, false, false];
+
+    function startTyping(letterIndex) {
+      if (typedFlags[letterIndex]) return;
+      const el = document.querySelector(`.letter-text[data-letter="${letterIndex}"]`);
+      if (!el) return;
+
+      const full = letterTexts[letterIndex];
+      let i = 0;
+      typedFlags[letterIndex] = true;
+
+      const speed = 35; // ms / ký tự
+      const interval = setInterval(() => {
+        i++;
+        if (i > full.length) {
+          clearInterval(interval);
+          return;
+        }
+        const display = full.slice(0, i).replace(/\n/g, "<br>");
+        el.innerHTML = display;
+      }, speed);
+    }
+    
+const music = document.getElementById("bgMusic");
+let musicStarted = false;
+
+// Đảm bảo audio không mute
+music.muted = false;
+
+// Hàm phát nhạc
+function startMusic() {
+  if (!musicStarted) {
+    music.play()
+      .then(() => { musicStarted = true; })
+      .catch((err) => {
+        console.log("Autoplay bị chặn, thử lại khi user chạm:", err);
+      });
+  }
+}
+
+// Lắng nghe TẤT CẢ tương tác có thể có trên mobile:
+const events = ["click", "touchstart", "touchend", "pointerdown", "pointerup"];
+
+// Gán cho body để chạm BẤT KỲ CHỖ NÀO đều phát nhạc
+events.forEach(evt => {
+  document.body.addEventListener(evt, startMusic, { once: true });
+});
+
+// Thêm fallback sau 0.5s nếu user đã tương tác
+window.addEventListener("scroll", startMusic, { once: true });
+window.addEventListener("mousedown", startMusic, { once: true });
+
+
+  </script>
+
+</body>
+</html>
